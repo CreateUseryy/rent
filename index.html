@@ -1,0 +1,1123 @@
+<!doctype html>
+<html lang="ko" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="google" content="notranslate">
+<title>월세 · 임대 관리</title>
+<script src="license-config.js"></script>
+<style>
+  :root { --main:#2F5597; --bg:#F4F6FA; --line:#E1E6EF; --red:#D93025; --green:#2E7D32; --orange:#C55A11; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif; background:var(--bg); color:#222; font-size:14px; }
+  button { font:inherit; cursor:pointer; border:1px solid var(--main); background:var(--main); color:#fff; border-radius:6px; padding:7px 14px; }
+  button.ghost { background:#fff; color:var(--main); }
+  button.danger { background:#fff; color:var(--red); border-color:var(--red); }
+  button.ok { background:var(--green); border-color:var(--green); }
+  button.sm { padding:3px 9px; font-size:12px; }
+  button:disabled { opacity:.45; cursor:default; }
+  input, select, textarea { font:inherit; border:1px solid #C9D1DF; border-radius:6px; padding:7px 8px; background:#fff; min-width:0; }
+  input.num { text-align:right; }
+  .hidden { display:none !important; }
+  .sp { flex:1; }
+  .red { color:var(--red); } .green { color:var(--green); } .orange { color:var(--orange); }
+
+  #gate { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px; }
+  .gate-card { background:#fff; border-radius:14px; box-shadow:0 6px 30px rgba(0,0,0,.08); padding:36px; width:100%; max-width:460px; text-align:center; }
+  .gate-card h1 { color:var(--main); margin:0 0 6px; font-size:24px; }
+  .gate-card p { color:#666; margin:0 0 22px; line-height:1.6; }
+  .gate-card input { width:100%; padding:12px; font-family:Consolas,monospace; font-size:13px; }
+  .gate-card button { width:100%; margin-top:12px; padding:12px; font-size:15px; }
+  #gateMsg { color:var(--red); min-height:20px; margin-top:12px; font-size:13px; }
+
+  header { background:var(--main); color:#fff; padding:12px 20px; display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; }
+  header h1 { font-size:18px; margin:0; }
+  .tabs button { background:transparent; border-color:rgba(255,255,255,.5); margin-left:4px; }
+  .tabs button.on { background:#fff; color:var(--main); }
+  main { padding:16px 20px; max-width:1300px; margin:0 auto; }
+  .toolbar { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:12px; }
+  .panel { background:#fff; border-radius:10px; padding:14px 16px; border:1px solid var(--line); margin-bottom:12px; }
+  .panel h2 { font-size:15px; margin:0 0 10px; color:var(--main); display:flex; align-items:center; gap:8px; }
+  .hint { color:#777; font-size:12px; line-height:1.6; margin:6px 0 0; }
+  .empty { color:#999; text-align:center; padding:22px; }
+  .cards { display:grid; grid-template-columns:repeat(6,1fr); gap:10px; margin-bottom:12px; }
+  .card { background:#fff; border-radius:10px; padding:11px 14px; border:1px solid var(--line); }
+  .card .l { color:#777; font-size:12px; }
+  .card .v { font-size:19px; font-weight:bold; margin-top:4px; white-space:nowrap; }
+  .card .s { font-size:12px; color:#777; margin-top:2px; }
+  .card.click { cursor:pointer; } .card.click:hover { border-color:#AFC3E6; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .ymnav { display:flex; align-items:center; gap:8px; }
+  .ymnav .ttl { font-size:18px; font-weight:bold; min-width:130px; text-align:center; }
+
+  table.list { width:100%; border-collapse:collapse; font-size:13px; }
+  table.list th { background:var(--main); color:#fff; padding:6px; font-weight:normal; white-space:nowrap; }
+  table.list td { border-bottom:1px solid var(--line); padding:5px 6px; }
+  table.list td.n { text-align:right; white-space:nowrap; }
+  table.list td.c { text-align:center; white-space:nowrap; }
+  table.list td.b { width:1%; white-space:nowrap; }
+  table.list tr.sum td { font-weight:bold; background:#F0F3F9; }
+  table.list tr.click { cursor:pointer; } table.list tr.click:hover td { background:#F5F8FD; }
+  table.list tr.dim td { color:#999; }
+  .tag { display:inline-block; font-size:11px; padding:1px 8px; border-radius:10px; background:#EEF2F8; color:#333; white-space:nowrap; }
+  .tag.paid { background:#E3F1E5; color:var(--green); } .tag.part { background:#FFF2CC; color:#7A5B00; }
+  .tag.late { background:#FBDAD7; color:var(--red); } .tag.wait { background:#E3ECF9; color:#1F3864; }
+  .tag.vac { background:#ECEEF2; color:#777; } .tag.soon { background:#FCE4EC; color:#AD1457; } .tag.live { background:#E3F1E5; color:var(--green); }
+  .wrapx { overflow-x:auto; }
+  label.f, div.f { display:block; font-size:12px; color:#555; margin-bottom:9px; }
+  label.f > input, label.f > select, label.f > textarea { display:block; width:100%; margin-top:3px; font-size:14px; }
+  .f2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .f3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; }
+  .f4 { display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:10px; }
+  .info { background:#F0F3F9; border-radius:8px; padding:9px 12px; font-size:13px; margin:-2px 0 10px; line-height:1.6; }
+
+  /* 연간 수납 대장 */
+  table.yl { border-collapse:collapse; width:100%; font-size:12px; }
+  table.yl th { background:var(--main); color:#fff; font-weight:normal; padding:5px 4px; white-space:nowrap; }
+  table.yl td { border:1px solid var(--line); padding:4px; text-align:right; white-space:nowrap; }
+  table.yl td.nm { text-align:left; }
+  table.yl td.p { background:#E3F1E5; } table.yl td.h { background:#FFF2CC; } table.yl td.x { background:#FBDAD7; color:var(--red); } table.yl td.w { background:#F5F8FD; color:#888; }
+  table.yl tr.sum td { font-weight:bold; background:#F0F3F9; }
+
+  /* 차트 */
+  .chart svg { width:100%; height:auto; display:block; }
+  .hbar { display:grid; grid-template-columns:120px 1fr 150px; gap:8px; align-items:center; margin:5px 0; font-size:13px; }
+  .hbar > span:first-child { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .hbar .bar { height:16px; background:#EEF2F8; border-radius:4px; overflow:hidden; }
+  .hbar .bar i { display:block; height:100%; border-radius:4px; }
+  .hbar .v { text-align:right; white-space:nowrap; }
+
+  /* 모달 */
+  .modal { position:fixed; inset:0; background:rgba(20,30,50,.45); display:flex; align-items:flex-start; justify-content:center; padding:40px 16px; z-index:50; overflow-y:auto; }
+  .mbox { background:#fff; border-radius:12px; width:100%; max-width:780px; padding:20px 22px; box-shadow:0 10px 40px rgba(0,0,0,.2); }
+  .mbox.sm { max-width:520px; }
+  .mbox h3 { margin:0 0 12px; color:var(--main); font-size:18px; display:flex; align-items:center; gap:8px; }
+  .mbox h4 { margin:14px 0 8px; color:var(--main); font-size:14px; display:flex; align-items:center; gap:8px; }
+  .kv { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:12px; }
+  .kv div { background:#F0F3F9; border-radius:8px; padding:8px 10px; font-size:12px; color:#666; }
+  .kv b { display:block; font-size:16px; color:#222; margin-top:2px; }
+  .msg { display:grid; grid-template-columns:1fr auto; gap:8px; align-items:start; padding:8px 0; border-bottom:1px solid var(--line); }
+  .msg textarea { width:100%; font-size:13px; resize:vertical; }
+  .btns { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
+  #toast { position:fixed; left:50%; bottom:30px; transform:translateX(-50%) translateY(20px); background:#222; color:#fff; padding:10px 18px; border-radius:20px; font-size:13px; opacity:0; transition:.2s; pointer-events:none; z-index:99; }
+  #toast.on { opacity:.92; transform:translateX(-50%); }
+  .print-title { display:none; }
+
+  @media (max-width:1000px) { .cards { grid-template-columns:repeat(3,1fr); } .grid2 { grid-template-columns:1fr; } main { padding:12px; } .kv { grid-template-columns:1fr 1fr; } .f4 { grid-template-columns:1fr 1fr; } }
+  @media print {
+    @page { size:A4 landscape; margin:10mm; }
+    body { background:#fff; font-size:11px; }
+    * { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    #gate, header, .toolbar, .hint, .noprint, .modal, #toast { display:none !important; }
+    main { padding:0; max-width:none; }
+    .print-title { display:block; font-size:18px; margin:0 0 8px; }
+    .panel { break-inside:avoid; border-color:#ccc; }
+    .cards { grid-template-columns:repeat(6,1fr); }
+    table.list, table.yl { font-size:10.5px; } table.list tr, table.yl tr { break-inside:avoid; }
+    .b button { display:none; }
+  }
+</style>
+</head>
+<body>
+
+<div id="gate" class="hidden">
+  <div class="gate-card">
+    <h1>월세 · 임대 관리</h1>
+    <p>구매 시 받은 <b>라이선스 키</b>를 입력해 주세요.<br>한 번 입력하면 이 브라우저에서는 다시 묻지 않아요.</p>
+    <input id="keyInput" placeholder="라이선스 키 붙여넣기" autocomplete="off" spellcheck="false">
+    <button id="keyBtn">확인</button>
+    <div id="gateMsg"></div>
+  </div>
+</div>
+
+<div id="app" class="hidden">
+  <header>
+    <h1 id="hTitle">월세 · 임대 관리</h1>
+    <div class="tabs">
+      <button data-tab="pay" class="on">월별 수납</button>
+      <button data-tab="units">호실 · 계약</button>
+      <button data-tab="stat">장부 · 통계</button>
+      <button data-tab="settings">설정</button>
+    </div>
+  </header>
+  <main>
+    <!-- 월별 수납 -->
+    <section id="tab-pay">
+      <div class="cards" id="pCards"></div>
+      <div class="panel">
+        <div class="toolbar">
+          <span class="ymnav"><button class="ghost" id="pPrev">◀</button><span class="ttl" id="pTitle"></span><button class="ghost" id="pNext">▶</button></span>
+          <button class="ghost" id="pThis">이번 달</button>
+          <select id="pBld"></select>
+          <select id="pF"><option value="">전체</option><option value="unpaid">미납 · 일부 · 연체</option><option value="late">연체만</option><option value="paid">완납</option></select>
+          <span class="sp"></span>
+          <button class="ghost" id="pExtra">추가 청구 (전기 · 수도 등)</button>
+          <button class="ghost" id="pMsg">안내 문자</button>
+          <button class="ghost" id="pPrint">수납 현황 인쇄</button>
+        </div>
+        <h1 class="print-title" id="pPrintTitle"></h1>
+        <div class="wrapx" id="pList"></div>
+        <p class="hint">[입금]으로 받은 금액을 기록하세요. [전액]은 이번 달 남은 금액을 오늘 날짜로 한 번에 입금 처리해요. 줄을 누르면 그 호실의 계약 · 입금 내역을 볼 수 있어요.
+          <span class="tag paid">완납</span> <span class="tag part">일부 입금</span> <span class="tag wait">납부일 전</span> <span class="tag late">연체</span></p>
+      </div>
+    </section>
+
+    <!-- 호실 · 계약 -->
+    <section id="tab-units" class="hidden">
+      <div class="toolbar">
+        <input id="uQ" placeholder="호실 · 임차인 · 연락처 검색" style="width:200px">
+        <select id="uBld"></select>
+        <select id="uF"><option value="">전체 호실</option><option value="live">임대 중</option><option value="vac">공실 · 입주 예정</option><option value="soon">계약 만료 예정 · 지남</option><option value="due">미납 있음</option></select>
+        <span class="sp"></span>
+        <button class="ghost" id="uCsv">호실 · 계약 목록 CSV</button>
+        <button id="uAdd">+ 호실 추가</button>
+      </div>
+      <div class="panel wrapx"><div id="uList"></div>
+        <p class="hint">호실을 누르면 계약 정보 수정, 입금 내역, 퇴실(보증금 정산), 재계약을 할 수 있어요. 계약 종료일이 지나도 퇴실 처리를 하지 않으면 같은 조건으로 계속 청구돼요(묵시적 갱신).</p></div>
+    </section>
+
+    <!-- 장부 · 통계 -->
+    <section id="tab-stat" class="hidden">
+      <div class="toolbar">
+        <select id="sYear"></select>
+        <select id="sBld"></select>
+        <span class="sp"></span>
+        <button class="ghost" id="sCsv">입금 내역 CSV</button>
+        <button id="sPrint">연간 장부 인쇄 · PDF</button>
+      </div>
+      <h1 class="print-title" id="sPrintTitle"></h1>
+      <div class="cards" id="sCards"></div>
+      <div class="panel chart noprint"><h2>월별 청구 · 입금</h2><div id="sChart"></div></div>
+      <div class="panel wrapx"><h2>연간 수납 대장 <small style="font-weight:normal;color:#888;font-size:12px">(입금액 · 칸 색: 완납 / 일부 / 미납)</small></h2><div id="sLedger"></div></div>
+      <div class="grid2">
+        <div class="panel"><h2>건물별 입금</h2><div id="sBldBars"></div></div>
+        <div class="panel"><h2>호실별 입금 상위</h2><div id="sUnitBars"></div></div>
+      </div>
+      <p class="hint">임대 수입은 입금일이 아니라 '몇 월분'(귀속 월) 기준으로 합산해요. 종합소득세 신고 때 참고 자료로 쓸 수 있지만, 정확한 신고는 세무 전문가와 확인해 주세요.</p>
+    </section>
+
+    <!-- 설정 -->
+    <section id="tab-settings" class="hidden">
+      <div class="grid2">
+        <div class="panel">
+          <h2>기본 정보</h2>
+          <label class="f">임대인 · 관리 이름 (화면 · 문자 · 인쇄물에 표시)<input data-s="owner" maxlength="40"></label>
+          <label class="f">입금 계좌 (문자에 {계좌}로 들어가요)<input data-s="account" maxlength="80" placeholder="예: OO은행 000-000000-00 (예금주 홍길동)"></label>
+          <label class="f">계약 만료 알림 기준 (만료 며칠 전부터 표시)<input class="num" data-s="alertDays" inputmode="numeric" style="max-width:120px"></label>
+        </div>
+        <div class="panel">
+          <h2>문자 문구</h2>
+          <p class="hint" style="margin:-4px 0 8px">넣을 수 있는 말: {상호} {이름} {건물} {호실} {월} {금액} {미납} {납부일} {계좌} {만료일}</p>
+          <label class="f">납부 안내<textarea data-s="tplDue" rows="3" maxlength="300"></textarea></label>
+          <label class="f">미납 · 연체 안내<textarea data-s="tplLate" rows="3" maxlength="300"></textarea></label>
+          <label class="f">계약 만료 안내<textarea data-s="tplRenew" rows="2" maxlength="300"></textarea></label>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>데이터 백업</h2>
+        <p class="hint">데이터는 서버가 아니라 <b>지금 사용하는 이 브라우저에만</b> 저장돼요. 임차인 정보가 들어 있으니 가끔 백업 파일을 받아 안전한 곳에 보관해 주세요.</p>
+        <div class="toolbar" style="margin-top:10px">
+          <button class="ghost" id="bExport">백업 파일 받기 (.json)</button>
+          <button class="ghost" id="bImport">백업 파일 불러오기</button>
+          <input type="file" id="importFile" accept=".json,application/json" class="hidden">
+        </div>
+      </div>
+      <div class="panel">
+        <h2>라이선스 · 초기화</h2>
+        <p class="hint">라이선스 ID: <b id="licId"></b></p>
+        <div class="toolbar">
+          <button class="danger" id="bLogout">이 브라우저에서 라이선스 해제</button>
+          <button class="danger" id="bWipePay">입금 · 추가 청구 기록만 삭제</button>
+          <button class="danger" id="bWipeAll">호실 · 계약까지 전체 삭제</button>
+        </div>
+      </div>
+    </section>
+  </main>
+  <!-- 다른 도구 둘러보기 (도구 모음 페이지 연결) -->
+  <div class="xstore"><a href="https://createuseryy.github.io/?from=rent" target="_blank" rel="noopener">개발과제작의 다른 업무 도구 둘러보기 ↗</a></div>
+  <style>
+    .xstore { max-width:1100px; margin:36px auto 24px; padding:16px 16px 0; border-top:1px solid #e3e7ee; text-align:center; font-size:12.5px; }
+    .xstore a { display:inline-block; color:#8a94a6; text-decoration:none; padding:6px 14px; border:1px solid #dde2ea; border-radius:16px; background:transparent; }
+    .xstore a:hover { color:#2F5597; border-color:#2F5597; background:#f3f6fb; }
+    @media print { .xstore { display:none !important; } }
+  </style>
+</div>
+
+<div id="modal" class="modal hidden"><div class="mbox" id="mBody"></div></div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+/* =====================================================================
+   1. 라이선스 검증 (Ed25519 서명 검증 — 공개키만 포함, 비밀키 없음)
+   ===================================================================== */
+const LS_LIC = "rt_license_v1", LS_DATA = "rt_data_v1", LS_REV = "rt_revoked_cache_v1";
+
+const P = 2n ** 255n - 19n;
+const Q = 2n ** 252n + 27742317777372353535851937790883648493n;
+const mod = (a, m = P) => { const r = a % m; return r >= 0n ? r : r + m; };
+function powm(b, e, m = P) { let r = 1n; b = mod(b, m); while (e > 0n) { if (e & 1n) r = r * b % m; b = b * b % m; e >>= 1n; } return r; }
+const inv = x => powm(x, P - 2n);
+const D = mod(-121665n * inv(121666n));
+const SQRT_M1 = powm(2n, (P - 1n) / 4n);
+function ptAdd(a, b) {
+  const A = mod((a[1] - a[0]) * (b[1] - b[0])), B = mod((a[1] + a[0]) * (b[1] + b[0]));
+  const C = mod(2n * a[3] * b[3] * D), DD = mod(2n * a[2] * b[2]);
+  const E = B - A, F = DD - C, G = DD + C, H = B + A;
+  return [mod(E * F), mod(G * H), mod(F * G), mod(E * H)];
+}
+function ptMul(s, pt) { let r = [0n, 1n, 1n, 0n]; while (s > 0n) { if (s & 1n) r = ptAdd(r, pt); pt = ptAdd(pt, pt); s >>= 1n; } return r; }
+function recoverX(y, sign) {
+  if (y >= P) return null;
+  const x2 = mod((y * y - 1n) * inv(D * y * y + 1n));
+  if (x2 === 0n) return sign ? null : 0n;
+  let x = powm(x2, (P + 3n) / 8n);
+  if (mod(x * x - x2) !== 0n) x = mod(x * SQRT_M1);
+  if (mod(x * x - x2) !== 0n) return null;
+  if (Number(x & 1n) !== sign) x = P - x;
+  return x;
+}
+const GY = mod(4n * inv(5n)), GX = recoverX(GY, 0), BASE = [GX, GY, 1n, mod(GX * GY)];
+function leInt(b) { let r = 0n; for (let i = b.length - 1; i >= 0; i--) r = (r << 8n) | BigInt(b[i]); return r; }
+function decompress(b) {
+  let y = leInt(b); const sign = Number(y >> 255n); y &= (1n << 255n) - 1n;
+  const x = recoverX(y, sign); return x === null ? null : [x, y, 1n, mod(x * y)];
+}
+function ptEq(a, b) { return mod(a[0] * b[2] - b[0] * a[2]) === 0n && mod(a[1] * b[2] - b[1] * a[2]) === 0n; }
+async function edVerify(pub, msg, sig) {
+  if (pub.length !== 32 || sig.length !== 64) return false;
+  const A = decompress(pub), R = decompress(sig.slice(0, 32));
+  if (!A || !R) return false;
+  const s = leInt(sig.slice(32)); if (s >= Q) return false;
+  const buf = new Uint8Array(64 + msg.length);
+  buf.set(sig.slice(0, 32), 0); buf.set(pub, 32); buf.set(msg, 64);
+  const h = mod(leInt(new Uint8Array(await crypto.subtle.digest("SHA-512", buf))), Q);
+  return ptEq(ptMul(s, BASE), ptAdd(R, ptMul(h, A)));
+}
+function b64uDec(s) {
+  s = s.replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "=";
+  return Uint8Array.from(atob(s), c => c.charCodeAt(0));
+}
+function hexBytes(h) { const a = new Uint8Array(h.length / 2); for (let i = 0; i < a.length; i++) a[i] = parseInt(h.substr(i * 2, 2), 16); return a; }
+async function fetchRevoked() {
+  try {
+    const r = await fetch("revoked.json?t=" + Date.now(), { cache: "no-store" });
+    if (!r.ok) throw new Error();
+    const j = await r.json();
+    const list = Array.isArray(j.revoked) ? j.revoked.map(String) : [];
+    localStorage.setItem(LS_REV, JSON.stringify(list));
+    return list;
+  } catch (e) {
+    try { return JSON.parse(localStorage.getItem(LS_REV) || "[]"); } catch (_) { return []; }
+  }
+}
+async function checkLicense(key) {
+  key = (key || "").replace(/\s+/g, "");
+  const BAD = "라이선스 키 형식이 올바르지 않아요.";
+  const parts = key.split(".");
+  if (parts.length !== 2 || !parts[0] || !parts[1]) return { ok: false, msg: BAD };
+  let payload, sig;
+  try { payload = b64uDec(parts[0]); sig = b64uDec(parts[1]); } catch (e) { return { ok: false, msg: BAD }; }
+  if (!window.LICENSE_PUBLIC_KEY) return { ok: false, msg: "설정 파일(license-config.js)을 찾을 수 없어요." };
+  if (!window.crypto || !crypto.subtle) return { ok: false, msg: "https:// 주소로 접속해 주세요." };
+  let valid = false;
+  try { valid = await edVerify(hexBytes(window.LICENSE_PUBLIC_KEY), payload, sig); } catch (e) { valid = false; }
+  if (!valid) return { ok: false, msg: "유효하지 않은 라이선스 키예요." };
+  const id = new TextDecoder().decode(payload).split("|")[0];
+  const revoked = await fetchRevoked();
+  if (revoked.includes(id)) return { ok: false, msg: "사용이 중지된 라이선스예요. 판매자에게 문의해 주세요." };
+  return { ok: true, id, key };
+}
+
+
+/* ---- 기기 1대 인증: 키 하나는 "마지막으로 인증한 기기"에서만 사용 ---- */
+const LOCK_API = "https://license-lock.devmake.workers.dev/";
+const LOCK_P = "rent";
+const LS_TOK = LS_LIC + "_device";
+let appStarted = false, lockId = null, lastLockCheck = 0;
+const MOVED_MSG = "다른 기기에서 이 키로 인증해서 여기서는 사용이 멈췄어요. 이 기기에서 계속 쓰려면 [확인]을 누르세요. (입력한 데이터는 그대로 있어요)";
+async function lockCall(path, body) {
+  const r = await fetch(LOCK_API + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  return await r.json();
+}
+async function lockActivate(key) {
+  try {
+    const j = await lockCall("activate", { p: LOCK_P, key });
+    if (j.ok && j.token) { localStorage.setItem(LS_TOK, j.token); return { ok: true }; }
+    return { ok: false, msg: j.msg || "기기 인증에 실패했어요." };
+  } catch (e) { return { ok: false, msg: "인증 서버에 연결할 수 없어요. 인터넷 연결을 확인하고 다시 시도해 주세요." }; }
+}
+async function lockCheck(id) {
+  const t = localStorage.getItem(LS_TOK);
+  if (!t) return "none";
+  try { const j = await lockCall("check", { p: LOCK_P, id, token: t }); return j.ok ? "ok" : (j.reason || "moved"); }
+  catch (e) { return "ok"; } /* 서버 연결 실패 시에는 잠그지 않음 */
+}
+function lockOut(msg) { $("keyInput").value = localStorage.getItem(LS_LIC) || ""; showGate(msg); }
+function lockWatch(id) {
+  lockId = id;
+  const run = async () => {
+    if (document.hidden || Date.now() - lastLockCheck < 60000) return;
+    lastLockCheck = Date.now();
+    if (await lockCheck(lockId) === "moved") lockOut(MOVED_MSG);
+  };
+  document.addEventListener("visibilitychange", run);
+  window.addEventListener("focus", run);
+  setInterval(run, 5 * 60000);
+}
+
+const $ = id => document.getElementById(id);
+function showGate(msg) { $("app").classList.add("hidden"); $("gate").classList.remove("hidden"); $("gateMsg").textContent = msg || ""; }
+async function submitKey() {
+  $("keyBtn").disabled = true; $("gateMsg").style.color = "#777"; $("gateMsg").textContent = "확인 중…";
+  const r = await checkLicense($("keyInput").value);
+  if (!r.ok) { $("keyBtn").disabled = false; $("gateMsg").style.color = ""; $("gateMsg").textContent = r.msg; return; }
+  $("gateMsg").textContent = "이 기기를 인증하는 중…";
+  const a = await lockActivate(r.key);
+  $("keyBtn").disabled = false; $("gateMsg").style.color = "";
+  if (!a.ok) { $("gateMsg").textContent = a.msg; return; }
+  localStorage.setItem(LS_LIC, r.key);
+  if (appStarted) { location.reload(); return; }
+  appStarted = true; lastLockCheck = Date.now(); lockWatch(r.id); startApp(r.id);
+}
+$("keyBtn").onclick = submitKey;
+$("keyInput").addEventListener("keydown", e => { if (e.key === "Enter") submitKey(); });
+async function boot() {
+  const k = localStorage.getItem(LS_LIC);
+  if (!k) return showGate("");
+  const r = await checkLicense(k);
+  if (r.ok) {
+    const s = await lockCheck(r.id);
+    if (s === "none") return lockOut("이 기기 인증이 필요해요. [확인]을 눌러 주세요.");
+    if (s === "moved") return lockOut(MOVED_MSG);
+    appStarted = true; lastLockCheck = Date.now(); lockWatch(r.id); return startApp(r.id);
+  }
+  localStorage.removeItem(LS_LIC);
+  showGate(r.msg);
+}
+
+/* =====================================================================
+   2. 데이터 · 도우미
+   ===================================================================== */
+const DAY = 86400000;
+const COLORS = ["#2F5597", "#C55A11", "#548235", "#7030A0", "#1F9E89", "#BF9000", "#D93025", "#7F7F7F"];
+const dn = s => { const [y, m, d] = s.split("-").map(Number); return Date.UTC(y, m - 1, d) / DAY; };
+const ds = n => new Date(n * DAY).toISOString().slice(0, 10);
+const todayN = () => { const t = new Date(); return Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()) / DAY; };
+const today = () => ds(todayN());
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const isDate = s => /^\d{4}-\d{2}-\d{2}$/.test(s || "");
+const isYm = s => /^\d{4}-\d{2}$/.test(s || "");
+const num = v => { const n = parseFloat(String(v ?? "").replace(/[,\s원]/g, "")); return isFinite(n) ? n : 0; };
+const won = n => Math.round(n).toLocaleString("ko-KR");
+const man = n => { const a = Math.abs(n); return a >= 10000 ? (Math.round(n / 1000) / 10).toLocaleString("ko-KR") + "만" : won(n); };
+const pct = (a, b) => b ? Math.round(a / b * 1000) / 10 : 0;
+const ymOf = s => s.slice(0, 7);
+const ymAdd = (ym, d) => { const [y, m] = ym.split("-").map(Number); return new Date(Date.UTC(y, m - 1 + d, 1)).toISOString().slice(0, 7); };
+const monthEnd = ym => ds(dn(ymAdd(ym, 1) + "-01") - 1);
+const ymLabel = ym => `${ym.slice(0, 4)}년 ${+ym.slice(5)}월`;
+const dShort = s => s ? s.slice(2).replace(/-/g, ".") : "-";
+function addMonths(s, n) { // 같은 날짜로 n개월 뒤 (말일 보정)
+  const ym = ymAdd(ymOf(s), n), last = +monthEnd(ym).slice(8);
+  return ym + "-" + String(Math.min(+s.slice(8), last)).padStart(2, "0");
+}
+function telFmt(s) {
+  const d = String(s || "").replace(/\D/g, "");
+  if (d.startsWith("02") && (d.length === 9 || d.length === 10)) return d.replace(/^(02)(\d{3,4})(\d{4})$/, "$1-$2-$3");
+  if (d.length === 11) return d.replace(/^(\d{3})(\d{4})(\d{4})$/, "$1-$2-$3");
+  if (d.length === 10) return d.replace(/^(\d{3})(\d{3})(\d{4})$/, "$1-$2-$3");
+  return String(s || "").trim();
+}
+
+let DB;
+function defaults() {
+  return {
+    settings: {
+      owner: "", account: "", alertDays: 60,
+      tplDue: "[{상호}] {이름}님, {건물} {호실} {월}월 임대료 {금액}원 납부일은 {납부일}이에요. 입금 계좌: {계좌} 감사합니다.",
+      tplLate: "[{상호}] {이름}님, {건물} {호실} 임대료 미납액 {미납}원이 확인돼요. 확인 후 입금 부탁드려요. 입금 계좌: {계좌} (이미 입금하셨다면 양해 부탁드려요.)",
+      tplRenew: "[{상호}] {이름}님, {건물} {호실} 임대차 계약이 {만료일}에 만료돼요. 재계약 여부를 편하실 때 알려 주세요. 감사합니다.",
+    },
+    units: [], leases: [], pays: [], extras: [],
+  };
+}
+function normalize(d) {
+  const o = defaults(), s = Object.assign({}, o.settings, d.settings || {});
+  s.owner = String(s.owner || "").slice(0, 40); s.account = String(s.account || "").slice(0, 80);
+  s.alertDays = Math.min(365, Math.max(0, Math.round(num(s.alertDays)) || 0));
+  ["tplDue", "tplLate", "tplRenew"].forEach(k => { s[k] = String(s[k] || o.settings[k]).slice(0, 300); });
+  o.settings = s;
+  o.units = (Array.isArray(d.units) ? d.units : []).filter(u => u && u.name).map(u => ({ id: String(u.id || uid()), bld: String(u.bld || "").slice(0, 30), name: String(u.name).slice(0, 20), kind: ["주거", "상가", "사무실", "기타"].includes(u.kind) ? u.kind : "주거", memo: String(u.memo || "").slice(0, 300) }));
+  const uids = new Set(o.units.map(u => u.id));
+  o.leases = (Array.isArray(d.leases) ? d.leases : []).filter(l => l && uids.has(String(l.unit)) && isDate(l.start)).map(l => ({
+    id: String(l.id || uid()), unit: String(l.unit), tenant: String(l.tenant || "").slice(0, 30), phone: telFmt(l.phone).slice(0, 20),
+    start: l.start, end: isDate(l.end) ? l.end : "", out: isDate(l.out) ? l.out : "",
+    deposit: Math.max(0, num(l.deposit)), rent: Math.max(0, num(l.rent)), mgmt: Math.max(0, num(l.mgmt)),
+    dueDay: Math.min(31, Math.max(1, Math.round(num(l.dueDay)) || 1)), memo: String(l.memo || "").slice(0, 300) }));
+  const lids = new Set(o.leases.map(l => l.id));
+  o.pays = (Array.isArray(d.pays) ? d.pays : []).filter(p => p && lids.has(String(p.lease)) && isYm(p.ym)).map(p => ({ id: String(p.id || uid()), lease: String(p.lease), ym: p.ym, d: isDate(p.d) ? p.d : p.ym + "-01", amt: num(p.amt), memo: String(p.memo || "").slice(0, 100) }));
+  o.extras = (Array.isArray(d.extras) ? d.extras : []).filter(x => x && lids.has(String(x.lease)) && isYm(x.ym)).map(x => ({ id: String(x.id || uid()), lease: String(x.lease), ym: x.ym, item: String(x.item || "추가 청구").slice(0, 30), amt: num(x.amt) }));
+  return o;
+}
+function rng(seed) { let x = seed; return () => { x = (x * 1103515245 + 12345) % 2147483648; return x / 2147483648; }; }
+function sampleData() {
+  const db = defaults(), r = rng(11), T = todayN(), s = db.settings;
+  s.owner = "예시 임대관리"; s.account = "OO은행 000-000000-00 (예금주 홍길동)";
+  const U = [["행복빌라", "101", "주거"], ["행복빌라", "102", "주거"], ["행복빌라", "201", "주거"], ["행복빌라", "202", "주거"], ["행복빌라", "301", "주거"], ["행복빌라", "302", "주거"], ["행복상가", "1층 A호", "상가"], ["행복상가", "1층 B호", "상가"]];
+  db.units = U.map(([bld, name, kind], i) => ({ id: "u" + i, bld, name, kind, memo: "" }));
+  db.units[6].memo = "전기 별도 계량 (매달 추가 청구)";
+  // [호실, 임차인, 시작(오늘 기준 일), 계약 개월, 보증금, 월세, 관리비, 퇴실(오늘 기준 일)]
+  const L = [[0, "김민수", -700, 24, 10000000, 550000, 50000], [1, "이서연", -300, 24, 5000000, 500000, 50000],
+    [2, "박지훈", -900, 24, 10000000, 520000, 50000, -160], [2, "최유진", -150, 24, 10000000, 550000, 50000],
+    [3, "정하은", -400, 24, 5000000, 480000, 50000], [4, "강도윤", -200, 12, 20000000, 400000, 50000],
+    [6, "오준호", -800, 24, 30000000, 1500000, 100000], [7, "한소희", -500, 24, 20000000, 1200000, 100000]];
+  const ph = () => "010-0000-" + String(1000 + Math.floor(r() * 9000));
+  db.leases = L.map(([u, tenant, st, term, deposit, rent, mgmt, out], i) => {
+    const start = ds(T + st);
+    const dueDay = Math.min(28, +ds(T - [5, -3, 0, 2, 8, 6, -10, 1][i]).slice(8)); // 예시가 언제 열어도 그럴듯하게: 대부분 이번 달 납부일이 막 지난 상태
+    return { id: "l" + i, unit: "u" + u, tenant, phone: ph(), start, end: ds(dn(addMonths(start, term)) - 1), out: out ? ds(T + out) : "", deposit, rent, mgmt, dueDay, memo: "" };
+  });
+  db.leases[4].memo = "월급날 이후 입금 요청하심";
+  db.leases[6].memo = "계약 만료 후 같은 조건으로 계속 사용 중";
+  const curYm = ymOf(ds(T));
+  // 상가 전기요금 추가 청구 (최근 4개월)
+  for (let k = 3; k >= 0; k--) db.extras.push({ id: "x" + k, lease: "l6", ym: ymAdd(curYm, -k), item: "전기요금", amt: 40000 + Math.round(r() * 40) * 1000 });
+  db.leases.forEach(l => {
+    ledger(l, curYm, db).forEach(row => {
+      const due = dn(row.due);
+      if (l.id === "l4" && due > T - 45) return;          // 정하은: 최근 두 달 미납
+      if (l.id === "l1" && row.ym === curYm) { db.pays.push({ id: "p" + db.pays.length, lease: l.id, ym: row.ym, d: ds(T - 1), amt: l.rent, memo: "관리비는 다음 주에 보낸다고 함" }); return; } // 이서연: 일부 입금
+      if (due > T) return;                                   // 납부일 전
+      if (l.id === "l5" && row.ym === curYm) return;         // 강도윤: 이번 달 며칠 연체
+      let pd = due + Math.floor(r() * 4) - 2; if (r() < 0.12) pd += 3 + Math.floor(r() * 8);
+      pd = Math.min(pd, T);
+      const amt = row.charge;
+      db.pays.push({ id: "p" + db.pays.length, lease: l.id, ym: row.ym, d: ds(pd), amt, memo: "" });
+    });
+  });
+  return db;
+}
+function loadDB() {
+  let d = null; try { d = JSON.parse(localStorage.getItem(LS_DATA)); } catch (e) { d = null; }
+  DB = d && d.settings ? normalize(d) : sampleData();
+  saveDB();
+}
+function saveDB() { try { localStorage.setItem(LS_DATA, JSON.stringify(DB)); } catch (e) { alert("브라우저 저장 공간이 부족해요. 백업 후 오래된 기록을 정리해 주세요."); } }
+
+/* =====================================================================
+   3. 계산
+   ===================================================================== */
+const unitById = id => DB.units.find(u => u.id === id);
+const leaseById = id => DB.leases.find(l => l.id === id);
+const unitName = u => u ? `${u.bld ? u.bld + " " : ""}${u.name}` : "(삭제된 호실)";
+const unitSort = (a, b) => (a.bld || "").localeCompare(b.bld || "", "ko") || a.name.localeCompare(b.name, "ko", { numeric: true });
+function dueDate(l, ym) { const last = +monthEnd(ym).slice(8); return ym + "-" + String(Math.min(l.dueDay, last)).padStart(2, "0"); }
+function chargeMonths(l, uptoYm) {
+  const res = []; let ym = ymOf(l.start);
+  if (dueDate(l, ym) < l.start) ym = ymAdd(ym, 1);
+  while (ym <= uptoYm && res.length < 600) { if (l.out && dueDate(l, ym) > l.out) break; res.push(ym); ym = ymAdd(ym, 1); }
+  return res;
+}
+/* 계약 1건의 월별 장부: 청구(월세+관리비+추가) · 입금 · 잔액 */
+function ledger(l, uptoYm, db = DB) {
+  const rows = {};
+  const row = ym => rows[ym] || (rows[ym] = { ym, base: 0, extra: 0, paid: 0, due: dueDate(l, ym), items: [] });
+  chargeMonths(l, uptoYm).forEach(ym => { row(ym).base = l.rent + l.mgmt; });
+  db.extras.forEach(x => { if (x.lease === l.id && x.ym <= uptoYm) { const r = row(x.ym); r.extra += x.amt; r.items.push(x); } });
+  db.pays.forEach(p => { if (p.lease === l.id) row(p.ym).paid += p.amt; });
+  return Object.values(rows).sort((a, b) => a.ym < b.ym ? -1 : 1).map(r => { r.charge = r.base + r.extra; r.bal = r.charge - r.paid; return r; });
+}
+function rowState(r, T) {
+  if (r.charge <= 0 && r.paid <= 0) return { k: "", t: "-" };
+  if (r.bal <= 0) return { k: "paid", t: r.bal < 0 ? "완납(초과)" : "완납" };
+  if (r.due < T) return { k: "late", t: `연체 ${dn(T) - dn(r.due)}일` + (r.paid > 0 ? " · 일부" : "") };
+  if (r.paid > 0) return { k: "part", t: "일부 입금" };
+  return { k: "wait", t: "납부일 전" };
+}
+/* 계약별 요약: 오늘까지 밀린 금액 */
+function leaseInfo(l) {
+  const T = today(), rows = ledger(l, ymOf(T));
+  let arrears = 0, lateMonths = 0, paidTotal = 0, chargeTotal = 0;
+  rows.forEach(r => { paidTotal += r.paid; chargeTotal += r.charge; if (r.due < T && r.bal > 0) { arrears += r.bal; lateMonths++; } });
+  return { rows, arrears, lateMonths, paidTotal, chargeTotal };
+}
+const isLive = (l, T) => l.start <= T && (!l.out || l.out >= T);
+function unitState(u) {
+  const T = today(), ls = DB.leases.filter(l => l.unit === u.id).sort((a, b) => a.start < b.start ? 1 : -1);
+  const live = ls.find(l => isLive(l, T)), next = ls.find(l => l.start > T);
+  return { live, next, all: ls };
+}
+function endInfo(l) {
+  if (!l || !l.end || l.out) return null;
+  const left = dn(l.end) - todayN();
+  if (left < 0) return { k: "soon", t: `만료 ${-left}일 지남`, left };
+  if (left <= DB.settings.alertDays) return { k: "soon", t: `만료 D-${left}`, left };
+  return null;
+}
+function fillTpl(tpl, l, extra) {
+  const u = l ? unitById(l.unit) : null;
+  const map = Object.assign({ 상호: DB.settings.owner, 이름: l ? l.tenant : "", 건물: u ? u.bld : "", 호실: u ? u.name : "", 계좌: DB.settings.account, 만료일: l && l.end ? dLabel(l.end) : "", 월: "", 금액: "", 미납: "", 납부일: "" }, extra || {});
+  return String(tpl || "").replace(/\{(상호|이름|건물|호실|월|금액|미납|납부일|계좌|만료일)\}/g, (_, k) => String(map[k] ?? ""));
+}
+const dLabel = s => `${+s.slice(5, 7)}월 ${+s.slice(8)}일`;
+function bldList() { return [...new Set(DB.units.map(u => u.bld || ""))].sort((a, b) => a.localeCompare(b, "ko")); }
+function fillBldSelect(el) {
+  const v = el.value, list = bldList();
+  el.innerHTML = `<option value="*">전체 건물</option>` + list.map(b => `<option value="${esc(b)}">${esc(b || "(건물명 없음)")}</option>`).join("");
+  el.value = list.includes(v) ? v : "*";
+  el.classList.toggle("hidden", list.length < 2);
+}
+
+/* =====================================================================
+   4. 공통 (차트 · 모달 · 파일)
+   ===================================================================== */
+function barChart(series, labels, opt = {}) {
+  const W = 1000, H = opt.h || 260, L = 64, R = 10, T = 14, B = 30, n = labels.length;
+  const all = series.flatMap(s => s.v), max = Math.max(1, ...all), min = Math.min(0, ...all);
+  const step = niceStep((max - min) / 4), top = Math.ceil(max / step) * step, bot = Math.floor(min / step) * step;
+  const y = v => T + (top - v) / (top - bot || 1) * (H - T - B);
+  const cw = (W - L - R) / n, bw = Math.max(2, Math.min(34, cw * 0.8 / series.length));
+  let g = "";
+  for (let v = bot; v <= top + 1e-6; v += step) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#E6EAF2"/><text x="${L - 6}" y="${y(v) + 4}" font-size="12" text-anchor="end" fill="#888">${man(v)}</text>`;
+  series.forEach((s, si) => s.v.forEach((v, i) => {
+    const x = L + cw * i + (cw - bw * series.length) / 2 + bw * si, y0 = y(0), y1 = y(v);
+    g += `<rect x="${x}" y="${Math.min(y0, y1)}" width="${bw - 1}" height="${Math.max(0.5, Math.abs(y1 - y0))}" fill="${s.c}" rx="2"><title>${esc(labels[i])} ${esc(s.n)} ${won(v)}원</title></rect>`;
+  }));
+  labels.forEach((l, i) => { g += `<text x="${L + cw * i + cw / 2}" y="${H - 10}" font-size="12" text-anchor="middle" fill="#666">${esc(l)}</text>`; });
+  g += `<line x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}" stroke="#999"/>`;
+  const legend = series.map(s => `<span style="display:inline-flex;align-items:center;gap:4px;margin-right:12px;font-size:12px"><i style="width:12px;height:12px;background:${s.c};border-radius:2px;display:inline-block"></i>${esc(s.n)}</span>`).join("");
+  return `<div>${legend}</div><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${g}</svg>`;
+}
+function niceStep(raw) { if (raw <= 0) return 1; const p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p; }
+function hbars(rows, total) {
+  if (!rows.length || !total) return `<div class="empty">기록이 없어요.</div>`;
+  const max = Math.max(...rows.map(r => r.v));
+  return rows.map((r, i) => `<div class="hbar"><span title="${esc(r.n)}">${esc(r.n)}</span><div class="bar"><i style="width:${r.v / max * 100}%;background:${COLORS[i % COLORS.length]}"></i></div><span class="v">${won(r.v)}원 <small style="color:#888">${pct(r.v, total)}%</small></span></div>`).join("");
+}
+function download(name, text, type) {
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+const csv = rows => "﻿" + rows.map(r => r.map(s => `"${String(s ?? "").replace(/"/g, '""')}"`).join(",")).join("\r\n");
+let oldTitle = document.title;
+function doPrint(title) { oldTitle = document.title; document.title = title.replace(/[\\/:*?"<>|]/g, ""); window.print(); }
+window.addEventListener("afterprint", () => { document.title = oldTitle; });
+const stamp8 = () => today().replace(/-/g, "");
+function fmtInput(el) { const v = Math.round(num(el.value)); el.value = v ? v.toLocaleString("ko-KR") : ""; }
+document.addEventListener("change", e => { if (e.target.classList && e.target.classList.contains("money")) fmtInput(e.target); });
+function openModal(html, small) { $("mBody").className = "mbox" + (small ? " sm" : ""); $("mBody").innerHTML = html; $("modal").classList.remove("hidden"); }
+function closeModal() { $("modal").classList.add("hidden"); $("mBody").innerHTML = ""; $("mBody").onclick = null; }
+$("modal").addEventListener("mousedown", e => { if (e.target.id === "modal") closeModal(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("modal").classList.contains("hidden")) closeModal(); });
+function toast(msg) { const el = $("toast"); el.textContent = msg; el.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("on"), 1900); }
+async function copyText(t, msg) {
+  try { await navigator.clipboard.writeText(t); }
+  catch (e) { const ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); }
+  toast(msg || "복사했어요. 문자 · 카카오톡에 붙여넣어 보내세요.");
+}
+const moneyIn = (id, v, ph) => `<input class="num money" id="${id}" value="${v ? won(v) : ""}" inputmode="numeric" placeholder="${ph || "0"}">`;
+
+/* =====================================================================
+   5. 월별 수납
+   ===================================================================== */
+let YM = "";
+function monthRows(ym) {
+  const T = today(), bf = $("pBld").value;
+  const out = [];
+  DB.leases.forEach(l => {
+    const u = unitById(l.unit); if (!u) return;
+    if (bf !== "*" && (u.bld || "") !== bf) return;
+    const rows = ledger(l, ym), r = rows.find(x => x.ym === ym);
+    if (!r) return;
+    let prev = 0; rows.forEach(x => { if (x.ym < ym && x.due < T && x.bal > 0) prev += x.bal; });
+    out.push({ l, u, r, st: rowState(r, T), prev });
+  });
+  return out.sort((a, b) => unitSort(a.u, b.u));
+}
+function renderPay() {
+  fillBldSelect($("pBld"));
+  const T = today(), cur = ymOf(T);
+  $("pTitle").textContent = ymLabel(YM);
+  const all = monthRows(YM), f = $("pF").value;
+  const list = all.filter(x => !f || (f === "paid" ? x.st.k === "paid" : f === "late" ? x.st.k === "late" : x.st.k !== "paid" && x.st.k !== ""));
+  // 카드
+  let charge = 0, paid = 0, bal = 0, late = 0; all.forEach(x => { charge += x.r.charge; paid += x.r.paid; if (x.r.bal > 0) bal += x.r.bal; if (x.st.k === "late") late++; });
+  let arrAll = 0, arrCnt = 0; DB.leases.forEach(l => { const i = leaseInfo(l); if (i.arrears > 0) { arrAll += i.arrears; arrCnt++; } });
+  let vac = 0, soon = 0; DB.units.forEach(u => { const s = unitState(u); if (!s.live) vac++; else if (endInfo(s.live)) soon++; });
+  $("pCards").innerHTML =
+    `<div class="card"><div class="l">${+YM.slice(5)}월 청구</div><div class="v">${won(charge)}원</div><div class="s">${all.length}세대 · 월세 · 관리비 · 추가</div></div>` +
+    `<div class="card"><div class="l">${+YM.slice(5)}월 입금</div><div class="v green">${won(paid)}원</div><div class="s">수납률 ${pct(paid, charge)}%</div></div>` +
+    `<div class="card"><div class="l">${+YM.slice(5)}월 남은 금액</div><div class="v ${bal ? "orange" : ""}">${won(bal)}원</div><div class="s">연체 ${late}세대</div></div>` +
+    `<div class="card click" data-go="late"><div class="l">전체 밀린 임대료 (오늘 기준)</div><div class="v ${arrAll ? "red" : ""}">${won(arrAll)}원</div><div class="s">${arrCnt}세대</div></div>` +
+    `<div class="card click" data-go="vac"><div class="l">공실</div><div class="v">${vac}호</div><div class="s">전체 ${DB.units.length}호 · 입주율 ${pct(DB.units.length - vac, DB.units.length)}%</div></div>` +
+    `<div class="card click" data-go="soon"><div class="l">계약 만료 예정 · 지남</div><div class="v ${soon ? "orange" : ""}">${soon}건</div><div class="s">${DB.settings.alertDays}일 이내 · 재계약 확인</div></div>`;
+  if (!all.length) { $("pList").innerHTML = `<div class="empty">${ymLabel(YM)}에 청구할 계약이 없어요. [호실 · 계약] 탭에서 호실과 계약을 등록해 주세요.</div>`; return; }
+  let h = `<table class="list"><tr><th>호실</th><th>임차인</th><th>납부일</th><th>월세</th><th>관리비</th><th>추가</th><th>청구 합계</th><th>입금</th><th>남은 금액</th><th>상태</th><th>이전 밀린 금액</th><th class="noprint"></th></tr>`;
+  let s = { base: 0, rent: 0, mgmt: 0, extra: 0, charge: 0, paid: 0, bal: 0, prev: 0 };
+  list.forEach(x => {
+    const { l, u, r, st, prev } = x, rent = r.base ? l.rent : 0, mgmt = r.base ? l.mgmt : 0;
+    s.rent += rent; s.mgmt += mgmt; s.extra += r.extra; s.charge += r.charge; s.paid += r.paid; s.bal += Math.max(0, r.bal); s.prev += prev;
+    h += `<tr class="click" data-lease="${l.id}"><td><b>${esc(unitName(u))}</b></td><td>${esc(l.tenant)}</td><td class="c">${+r.due.slice(8)}일</td>` +
+      `<td class="n">${won(rent)}</td><td class="n">${won(mgmt)}</td><td class="n" title="${esc(r.items.map(i => i.item + " " + won(i.amt)).join(", "))}">${r.extra ? won(r.extra) : "-"}</td>` +
+      `<td class="n"><b>${won(r.charge)}</b></td><td class="n green">${r.paid ? won(r.paid) : "-"}</td><td class="n ${r.bal > 0 ? "red" : ""}">${r.bal > 0 ? won(r.bal) : "-"}</td>` +
+      `<td class="c"><span class="tag ${st.k}">${st.t}</span></td><td class="n ${prev ? "red" : ""}">${prev ? won(prev) : "-"}</td>` +
+      `<td class="b noprint">${r.bal > 0 ? `<button class="ghost sm" data-pay="${l.id}">입금</button> <button class="ok sm" data-full="${l.id}">전액</button> <button class="ghost sm" data-msg1="${l.id}">문자</button>` : `<button class="ghost sm" data-pay="${l.id}">입금</button>`}</td></tr>`;
+  });
+  h += `<tr class="sum"><td colspan="3">합계 (${list.length}세대)</td><td class="n">${won(s.rent)}</td><td class="n">${won(s.mgmt)}</td><td class="n">${won(s.extra)}</td><td class="n">${won(s.charge)}</td><td class="n">${won(s.paid)}</td><td class="n">${won(s.bal)}</td><td></td><td class="n">${won(s.prev)}</td><td class="noprint"></td></tr></table>`;
+  $("pList").innerHTML = list.length ? h : `<div class="empty">조건에 맞는 세대가 없어요.</div>`;
+}
+$("pPrev").onclick = () => { YM = ymAdd(YM, -1); renderPay(); };
+$("pNext").onclick = () => { YM = ymAdd(YM, 1); renderPay(); };
+$("pThis").onclick = () => { YM = ymOf(today()); renderPay(); };
+$("pBld").onchange = renderPay; $("pF").onchange = renderPay;
+$("pCards").addEventListener("click", e => {
+  const c = e.target.closest("[data-go]"); if (!c) return;
+  if (c.dataset.go === "late") { $("pF").value = "late"; YM = ymOf(today()); renderPay(); toast("이번 달 연체 세대만 보여요. 이전 달 밀린 금액은 오른쪽 칸에 있어요."); }
+  else { $("uF").value = c.dataset.go; showTab("units"); }
+});
+$("pList").addEventListener("click", e => {
+  const t = e.target;
+  if (t.dataset.pay) return payModal(t.dataset.pay, YM);
+  if (t.dataset.full) { quickFull(t.dataset.full, YM); return; }
+  if (t.dataset.msg1) { const l = leaseById(t.dataset.msg1); copyText(lateText(l)); return; }
+  const tr = t.closest("[data-lease]"); if (tr) unitModal(leaseById(tr.dataset.lease).unit);
+});
+function quickFull(lid, ym) {
+  const l = leaseById(lid), r = ledger(l, ym).find(x => x.ym === ym); if (!r || r.bal <= 0) return;
+  DB.pays.push({ id: uid(), lease: lid, ym, d: today() < r.due && ym > ymOf(today()) ? r.due : today(), amt: r.bal, memo: "" });
+  saveDB(); refreshAll(); toast(`${l.tenant}님 ${+ym.slice(5)}월분 ${won(r.bal)}원 입금 처리했어요.`);
+}
+function lateText(l) {
+  const i = leaseInfo(l), T = today(), cur = ledger(l, ymOf(T)).find(x => x.ym === ymOf(T));
+  const owe = i.arrears || (cur && cur.bal > 0 ? cur.bal : 0);
+  return fillTpl(DB.settings.tplLate, l, { 미납: won(owe), 월: +ymOf(T).slice(5) });
+}
+function payModal(lid, ym, payId) {
+  const l = leaseById(lid), u = unitById(l.unit), T = today();
+  const p = payId ? DB.pays.find(x => x.id === payId) : null;
+  const rows = ledger(l, ymAdd(ymOf(T), 1));
+  let opts = rows.filter(r => r.bal > 0 || r.ym === ym || (p && r.ym === p.ym)).map(r => r.ym);
+  const sel = p ? p.ym : ym && opts.includes(ym) ? ym : (rows.find(r => r.bal > 0) || {}).ym || ym || ymOf(T);
+  if (!opts.includes(sel)) opts.push(sel); opts.sort();
+  const rowOf = m => rows.find(r => r.ym === m);
+  const defAmt = m => { const r = rowOf(m); return p ? p.amt : r && r.bal > 0 ? r.bal : l.rent + l.mgmt; };
+  openModal(`<h3>${p ? "입금 기록 수정" : "입금 기록"} · ${esc(unitName(u))} ${esc(l.tenant)}<span class="sp"></span><button class="ghost sm" data-close>닫기</button></h3>
+    <div class="f3">
+      <label class="f">몇 월분<select id="pyYm">${opts.map(m => { const r = rowOf(m); return `<option value="${m}">${ymLabel(m)}${r && r.bal > 0 ? ` (남은 ${won(r.bal)}원)` : ""}</option>`; }).join("")}</select></label>
+      <label class="f">입금일<input type="date" id="pyD" value="${p ? p.d : T}"></label>
+      <label class="f">금액 (원)${moneyIn("pyAmt", defAmt(sel))}</label>
+    </div>
+    <label class="f">메모<input id="pyMemo" maxlength="100" value="${esc(p ? p.memo : "")}" placeholder="예: 계좌이체, 현금, 일부 입금 사유"></label>
+    <div class="btns">${p ? `<button class="danger" id="pyDel">삭제</button>` : ""}<span class="sp"></span><button class="ghost" data-close>취소</button><button id="pySave">저장</button></div>`);
+  $("pyYm").value = sel;
+  $("pyYm").onchange = () => { if (!p) $("pyAmt").value = won(defAmt($("pyYm").value)); };
+  $("mBody").onclick = e => {
+    if (e.target.dataset.close != null) closeModal();
+    else if (e.target.id === "pyDel") { if (!confirm("이 입금 기록을 삭제할까요?")) return; DB.pays = DB.pays.filter(x => x !== p); saveDB(); closeModal(); refreshAll(); }
+    else if (e.target.id === "pySave") {
+      const amt = num($("pyAmt").value), d = $("pyD").value;
+      if (!amt) return alert("금액을 입력해 주세요.");
+      if (!isDate(d)) return alert("입금일을 확인해 주세요.");
+      const o = { lease: lid, ym: $("pyYm").value, d, amt, memo: $("pyMemo").value.slice(0, 100) };
+      if (p) Object.assign(p, o); else DB.pays.push(Object.assign({ id: uid() }, o));
+      saveDB(); closeModal(); refreshAll(); toast("입금을 기록했어요.");
+    }
+  };
+  setTimeout(() => $("pyAmt").focus(), 30);
+}
+$("pExtra").onclick = () => extraModal(null, YM);
+function extraModal(lid, ym, xId) {
+  const T = today(), x = xId ? DB.extras.find(e => e.id === xId) : null;
+  const ls = DB.leases.filter(l => chargeMonths(l, ym).includes(ym) || (x && l.id === x.lease)).map(l => ({ l, u: unitById(l.unit) })).sort((a, b) => unitSort(a.u, b.u));
+  if (!ls.length) return alert(`${ymLabel(ym)}에 청구 중인 계약이 없어요.`);
+  openModal(`<h3>${x ? "추가 청구 수정" : "추가 청구 (전기 · 수도 · 주차 등)"}<span class="sp"></span><button class="ghost sm" data-close>닫기</button></h3>
+    <div class="f2">
+      <label class="f">호실 · 임차인<select id="exL">${ls.map(o => `<option value="${o.l.id}">${esc(unitName(o.u))} · ${esc(o.l.tenant)}</option>`).join("")}</select></label>
+      <label class="f">몇 월분<input type="month" id="exYm" value="${x ? x.ym : ym}"></label>
+    </div>
+    <div class="f2">
+      <label class="f">항목<input id="exItem" maxlength="30" list="exItems" value="${esc(x ? x.item : "")}" placeholder="예: 전기요금"><datalist id="exItems"><option>전기요금</option><option>수도요금</option><option>가스요금</option><option>주차비</option><option>인터넷</option><option>수리비</option></datalist></label>
+      <label class="f">금액 (원)${moneyIn("exAmt", x ? x.amt : 0)}</label>
+    </div>
+    <p class="hint">그 달 청구 금액에 더해져요. 여러 세대에 같은 항목을 넣을 때는 저장 후 [계속 추가]를 쓰세요.</p>
+    <div class="btns">${x ? `<button class="danger" id="exDel">삭제</button>` : ""}<span class="sp"></span><button class="ghost" data-close>취소</button>${x ? "" : `<button class="ghost" id="exMore">저장 후 계속 추가</button>`}<button id="exSave">저장</button></div>`, true);
+  $("exL").value = x ? x.lease : lid || ls[0].l.id;
+  const save = more => {
+    const amt = num($("exAmt").value), m = $("exYm").value, item = $("exItem").value.trim() || "추가 청구";
+    if (!amt) return alert("금액을 입력해 주세요."); if (!isYm(m)) return alert("몇 월분인지 확인해 주세요.");
+    const o = { lease: $("exL").value, ym: m, item: item.slice(0, 30), amt };
+    if (x) Object.assign(x, o); else DB.extras.push(Object.assign({ id: uid() }, o));
+    saveDB(); refreshAll(); toast("추가 청구를 저장했어요.");
+    if (more) { const i = $("exL").selectedIndex; if (i < $("exL").options.length - 1) $("exL").selectedIndex = i + 1; $("exAmt").value = ""; $("exAmt").focus(); } else closeModal();
+  };
+  $("mBody").onclick = e => {
+    if (e.target.dataset.close != null) closeModal();
+    else if (e.target.id === "exDel") { if (!confirm("이 추가 청구를 삭제할까요?")) return; DB.extras = DB.extras.filter(v => v !== x); saveDB(); closeModal(); refreshAll(); }
+    else if (e.target.id === "exSave") save(false);
+    else if (e.target.id === "exMore") save(true);
+  };
+}
+$("pMsg").onclick = () => msgModal("late");
+function msgModal(mode) {
+  const T = today(), ym = YM;
+  let items = [];
+  if (mode === "late") {
+    DB.leases.forEach(l => { const i = leaseInfo(l); if (i.arrears > 0) items.push({ l, text: lateText(l), sub: `밀린 금액 ${won(i.arrears)}원 · ${i.lateMonths}개월` }); });
+  } else if (mode === "due") {
+    monthRows(ym).forEach(x => { if (x.r.bal > 0) items.push({ l: x.l, text: fillTpl(DB.settings.tplDue, x.l, { 월: +ym.slice(5), 금액: won(x.r.bal), 납부일: dLabel(x.r.due) }), sub: `${+ym.slice(5)}월분 ${won(x.r.bal)}원 · 납부일 ${+x.r.due.slice(8)}일` }); });
+  } else {
+    DB.leases.forEach(l => { const e = endInfo(l); if (e && isLive(l, T)) items.push({ l, text: fillTpl(DB.settings.tplRenew, l), sub: e.t }); });
+  }
+  items.sort((a, b) => unitSort(unitById(a.l.unit), unitById(b.l.unit)));
+  const tabs = [["late", "미납 · 연체 안내"], ["due", `${+ym.slice(5)}월 납부 안내`], ["renew", "계약 만료 안내"]];
+  openModal(`<h3>안내 문자<span class="sp"></span><button class="ghost sm" data-close>닫기</button></h3>
+    <div class="toolbar">${tabs.map(([k, n]) => `<button class="${k === mode ? "" : "ghost"} sm" data-mode="${k}">${n}</button>`).join("")}</div>
+    <p class="hint" style="margin:-4px 0 8px">문구를 복사해서 휴대폰 문자 · 카카오톡에 붙여넣어 보내세요. 문구는 [설정 → 문자 문구]에서 바꿀 수 있어요. (이 프로그램이 직접 문자를 보내지는 않아요)</p>
+    ${items.length ? items.map((it, k) => `<div class="msg"><div><b>${esc(unitName(unitById(it.l.unit)))} ${esc(it.l.tenant)}</b> <span style="color:#888">${esc(it.l.phone)} · ${esc(it.sub)}</span><textarea rows="2" id="mt${k}">${esc(it.text)}</textarea></div><button class="ghost sm" data-cp="${k}">복사</button></div>`).join("") +
+      `<div class="btns"><span class="sp"></span><button id="mAll">전체 복사 (이름 · 번호 포함)</button></div>` : `<div class="empty">보낼 대상이 없어요.</div>`}`);
+  $("mBody").onclick = e => {
+    const t = e.target;
+    if (t.dataset.close != null) closeModal();
+    else if (t.dataset.mode) msgModal(t.dataset.mode);
+    else if (t.dataset.cp != null) copyText($("mt" + t.dataset.cp).value);
+    else if (t.id === "mAll") copyText(items.map((it, k) => `■ ${unitName(unitById(it.l.unit))} ${it.l.tenant} ${it.l.phone}\n${$("mt" + k).value}`).join("\n\n"));
+  };
+}
+$("pPrint").onclick = () => { $("pPrintTitle").textContent = `${DB.settings.owner ? DB.settings.owner + " · " : ""}${ymLabel(YM)} 임대료 수납 현황 (출력일 ${today()})`; doPrint(`임대료수납현황_${YM}`); };
+
+/* =====================================================================
+   6. 호실 · 계약
+   ===================================================================== */
+function renderUnits() {
+  fillBldSelect($("uBld"));
+  const q = $("uQ").value.trim().toLowerCase(), bf = $("uBld").value, f = $("uF").value, T = today();
+  const rows = DB.units.slice().sort(unitSort).map(u => {
+    const s = unitState(u), l = s.live, info = l ? leaseInfo(l) : null, end = endInfo(l);
+    return { u, s, l, info, end };
+  }).filter(x => {
+    if (bf !== "*" && (x.u.bld || "") !== bf) return false;
+    if (f === "live" && !x.l) return false; if (f === "vac" && x.l) return false;
+    if (f === "soon" && !x.end) return false; if (f === "due" && !(x.info && x.info.arrears > 0)) return false;
+    if (q) { const hay = [x.u.bld, x.u.name, x.u.memo, ...x.s.all.map(l => l.tenant + " " + l.phone)].join(" ").toLowerCase(); if (!hay.includes(q)) return false; }
+    return true;
+  });
+  if (!DB.units.length) { $("uList").innerHTML = `<div class="empty">등록된 호실이 없어요. [+ 호실 추가]로 시작하세요.</div>`; return; }
+  let dep = 0, rent = 0;
+  let h = `<table class="list"><tr><th>건물</th><th>호실</th><th>구분</th><th>상태</th><th>임차인</th><th>연락처</th><th>보증금</th><th>월세</th><th>관리비</th><th>계약 기간</th><th>밀린 금액</th></tr>`;
+  rows.forEach(({ u, s, l, info, end }) => {
+    if (l) { dep += l.deposit; rent += l.rent; }
+    const st = l ? (end ? `<span class="tag soon">${end.t}</span>` : `<span class="tag live">임대 중</span>`) : s.next ? `<span class="tag wait">입주 예정 ${dShort(s.next.start)}</span>` : `<span class="tag vac">공실</span>`;
+    const L = l || s.next;
+    h += `<tr class="click ${L ? "" : "dim"}" data-unit="${u.id}"><td>${esc(u.bld)}</td><td><b>${esc(u.name)}</b></td><td class="c">${esc(u.kind)}</td><td class="c">${st}</td>` +
+      `<td>${L ? esc(L.tenant) : "-"}</td><td>${L ? esc(L.phone) : ""}</td><td class="n">${L ? won(L.deposit) : "-"}</td><td class="n">${L ? won(L.rent) : "-"}</td><td class="n">${L ? won(L.mgmt) : "-"}</td>` +
+      `<td class="c">${L ? `${dShort(L.start)} ~ ${dShort(L.end)}` : "-"}</td><td class="n ${info && info.arrears ? "red" : ""}">${info && info.arrears ? won(info.arrears) : "-"}</td></tr>`;
+  });
+  h += `<tr class="sum"><td colspan="6">${rows.length}호 (임대 중 ${rows.filter(x => x.l).length})</td><td class="n">${won(dep)}</td><td class="n">${won(rent)}</td><td colspan="3"></td></tr></table>`;
+  $("uList").innerHTML = rows.length ? h : `<div class="empty">조건에 맞는 호실이 없어요.</div>`;
+}
+$("uQ").oninput = renderUnits; $("uBld").onchange = renderUnits; $("uF").onchange = renderUnits;
+$("uList").addEventListener("click", e => { const tr = e.target.closest("[data-unit]"); if (tr) unitModal(tr.dataset.unit); });
+$("uAdd").onclick = () => unitEdit(null);
+$("uCsv").onclick = () => {
+  const rows = [["건물", "호실", "구분", "상태", "임차인", "연락처", "보증금", "월세", "관리비", "납부일", "계약 시작", "계약 종료", "밀린 금액", "메모"]];
+  DB.units.slice().sort(unitSort).forEach(u => { const s = unitState(u), l = s.live || s.next, i = s.live ? leaseInfo(s.live) : null;
+    rows.push([u.bld, u.name, u.kind, s.live ? "임대 중" : s.next ? "입주 예정" : "공실", l ? l.tenant : "", l ? l.phone : "", l ? l.deposit : "", l ? l.rent : "", l ? l.mgmt : "", l ? l.dueDay : "", l ? l.start : "", l ? l.end : "", i ? i.arrears : "", u.memo]); });
+  download(`호실계약목록_${stamp8()}.csv`, csv(rows), "text/csv");
+};
+function unitEdit(id) {
+  const u = id ? unitById(id) : { bld: bldList().slice(-1)[0] || "", name: "", kind: "주거", memo: "" };
+  openModal(`<h3>${id ? "호실 정보 수정" : "호실 추가"}<span class="sp"></span><button class="ghost sm" data-close>닫기</button></h3>
+    <div class="f3">
+      <label class="f">건물명<input id="ueB" maxlength="30" value="${esc(u.bld)}" list="ueBl" placeholder="예: 행복빌라"><datalist id="ueBl">${bldList().map(b => `<option>${esc(b)}</option>`).join("")}</datalist></label>
+      <label class="f">호실 *<input id="ueN" maxlength="20" value="${esc(u.name)}" placeholder="예: 201호"></label>
+      <label class="f">구분<select id="ueK">${["주거", "상가", "사무실", "기타"].map(k => `<option>${k}</option>`).join("")}</select></label>
+    </div>
+    <label class="f">메모<input id="ueM" maxlength="300" value="${esc(u.memo)}" placeholder="예: 전기 별도 계량, 옵션(에어컨 · 세탁기)"></label>
+    ${id ? "" : `<p class="hint">여러 호실을 한 번에 넣으려면 호실 칸에 쉼표로 적으세요. 예: 101, 102, 201, 202</p>`}
+    <div class="btns">${id ? `<button class="danger" id="ueDel">호실 삭제</button>` : ""}<span class="sp"></span><button class="ghost" data-close>취소</button><button id="ueSave">저장</button></div>`, true);
+  $("ueK").value = u.kind;
+  $("mBody").onclick = e => {
+    const t = e.target;
+    if (t.dataset.close != null) closeModal();
+    else if (t.id === "ueDel") {
+      const n = DB.leases.filter(l => l.unit === id).length;
+      if (!confirm(`'${unitName(u)}' 호실을 삭제할까요?${n ? ` 계약 ${n}건과 입금 기록도 함께 삭제돼요.` : ""} 되돌릴 수 없어요.`)) return;
+      const lids = new Set(DB.leases.filter(l => l.unit === id).map(l => l.id));
+      DB.units = DB.units.filter(x => x.id !== id); DB.leases = DB.leases.filter(l => !lids.has(l.id));
+      DB.pays = DB.pays.filter(p => !lids.has(p.lease)); DB.extras = DB.extras.filter(x => !lids.has(x.lease));
+      saveDB(); closeModal(); refreshAll();
+    } else if (t.id === "ueSave") {
+      const bld = $("ueB").value.trim().slice(0, 30), kind = $("ueK").value, memo = $("ueM").value.slice(0, 300);
+      const names = id ? [$("ueN").value.trim()] : $("ueN").value.split(/[,，]/).map(s => s.trim()).filter(Boolean);
+      if (!names.length || !names[0]) return alert("호실을 입력해 주세요.");
+      if (id) { Object.assign(u, { bld, name: names[0].slice(0, 20), kind, memo }); saveDB(); closeModal(); refreshAll(); return; }
+      names.forEach(n => DB.units.push({ id: uid(), bld, name: n.slice(0, 20), kind, memo }));
+      saveDB(); closeModal(); refreshAll();
+      if (names.length === 1) unitModal(DB.units[DB.units.length - 1].id); else toast(`${names.length}개 호실을 추가했어요.`);
+    }
+  };
+}
+function unitModal(id) {
+  const u = unitById(id); if (!u) return;
+  const s = unitState(u), l = s.live || s.next, T = today();
+  let body = `<h3>${esc(unitName(u))} <span class="tag">${esc(u.kind)}</span><span class="sp"></span><button class="ghost sm" id="umEdit">호실 정보 수정</button><button class="ghost sm" data-close>닫기</button></h3>`;
+  if (u.memo) body += `<div class="info">${esc(u.memo)}</div>`;
+  if (l) {
+    const i = leaseInfo(l), end = endInfo(l);
+    body += `<div class="kv"><div>임차인<b>${esc(l.tenant)}</b>${esc(l.phone)}</div><div>보증금<b>${won(l.deposit)}원</b></div><div>월세 + 관리비<b>${won(l.rent + l.mgmt)}원</b>매달 ${l.dueDay}일</div><div>밀린 금액<b class="${i.arrears ? "red" : ""}">${won(i.arrears)}원</b>${i.lateMonths ? i.lateMonths + "개월" : ""}</div>
+      <div>계약 기간<b style="font-size:14px">${dShort(l.start)} ~ ${dShort(l.end)}</b>${end ? `<span class="orange">${end.t}</span>` : ""}</div><div>누적 청구<b>${won(i.chargeTotal)}원</b></div><div>누적 입금<b>${won(i.paidTotal)}원</b></div><div>상태<b style="font-size:14px">${s.live ? "임대 중" : "입주 예정"}</b></div></div>`;
+    if (l.memo) body += `<div class="info">${esc(l.memo)}</div>`;
+    body += `<div class="btns" style="margin-top:0"><button class="ghost" data-lease-edit="${l.id}">계약 정보 수정</button><button class="ghost" id="umPay">입금 기록</button><button class="ghost" id="umExtra">추가 청구</button><button class="ghost" id="umRenew">재계약 (갱신)</button><button class="danger" id="umOut">퇴실 · 보증금 정산</button>
+      <span class="sp"></span><button class="ghost" id="umMsg">미납 안내 문구 복사</button></div>`;
+    body += `<h4>월별 청구 · 입금</h4><div class="wrapx" style="max-height:330px;overflow-y:auto"><table class="list"><tr><th>월</th><th>납부일</th><th>청구</th><th>입금</th><th>남은 금액</th><th>상태</th><th>입금 내역</th></tr>`;
+    i.rows.slice().reverse().forEach(r => {
+      const st = rowState(r, T), ps = DB.pays.filter(p => p.lease === l.id && p.ym === r.ym);
+      body += `<tr><td>${ymLabel(r.ym)}</td><td class="c">${dShort(r.due)}</td><td class="n" title="${esc(r.items.map(x => x.item + " " + won(x.amt)).join(", "))}">${won(r.charge)}${r.extra ? ` <small style="color:#888">(+${won(r.extra)})</small>` : ""}</td><td class="n green">${r.paid ? won(r.paid) : "-"}</td><td class="n ${r.bal > 0 ? "red" : ""}">${r.bal > 0 ? won(r.bal) : "-"}</td><td class="c"><span class="tag ${st.k}">${st.t}</span></td>` +
+        `<td>${ps.map(p => `<a href="#" data-pedit="${p.id}" title="${esc(p.memo)}">${dShort(p.d)} ${won(p.amt)}</a>`).join(", ") || ""} ${r.items.map(x => `<a href="#" data-xedit="${x.id}" style="color:#888">[${esc(x.item)}]</a>`).join(" ")}</td></tr>`;
+    });
+    body += `</table></div>`;
+  } else {
+    body += `<div class="empty">지금은 공실이에요.<br><br><button id="umNew">+ 새 계약 등록</button></div>`;
+  }
+  const past = s.all.filter(x => x !== l);
+  if (past.length) {
+    body += `<h4>지난 계약</h4><table class="list"><tr><th>임차인</th><th>기간</th><th>퇴실일</th><th>보증금</th><th>월세</th><th>밀린 금액</th><th></th></tr>`;
+    past.forEach(p => { const i = leaseInfo(p); body += `<tr><td>${esc(p.tenant)}</td><td class="c">${dShort(p.start)} ~ ${dShort(p.end)}</td><td class="c">${dShort(p.out)}</td><td class="n">${won(p.deposit)}</td><td class="n">${won(p.rent)}</td><td class="n ${i.arrears ? "red" : ""}">${i.arrears ? won(i.arrears) : "-"}</td><td class="b"><button class="ghost sm" data-lease-edit="${p.id}">보기 · 수정</button></td></tr>`; });
+    body += `</table>`;
+  }
+  if (s.live && s.next) body += `<p class="hint">다음 계약: ${esc(s.next.tenant)} (${dShort(s.next.start)}부터)</p>`;
+  openModal(body);
+  $("mBody").onclick = e => {
+    const t = e.target;
+    if (t.dataset.close != null) closeModal();
+    else if (t.id === "umEdit") unitEdit(id);
+    else if (t.id === "umNew") leaseEdit(null, id);
+    else if (t.dataset.leaseEdit) leaseEdit(t.dataset.leaseEdit);
+    else if (t.id === "umPay") payModal(l.id, null);
+    else if (t.id === "umExtra") extraModal(l.id, ymOf(T));
+    else if (t.id === "umRenew") leaseEdit(null, id, l);
+    else if (t.id === "umOut") outModal(l.id);
+    else if (t.id === "umMsg") copyText(lateText(l));
+    else if (t.dataset.pedit) { e.preventDefault(); const p = DB.pays.find(x => x.id === t.dataset.pedit); payModal(p.lease, p.ym, p.id); }
+    else if (t.dataset.xedit) { e.preventDefault(); const x = DB.extras.find(v => v.id === t.dataset.xedit); extraModal(x.lease, x.ym, x.id); }
+  };
+}
+function leaseEdit(id, unitId, renewFrom) {
+  const T = today();
+  let l = id ? leaseById(id) : null;
+  const u = unitById(l ? l.unit : unitId);
+  const base = l || (renewFrom ? { tenant: renewFrom.tenant, phone: renewFrom.phone, start: renewFrom.end && renewFrom.end >= T ? ds(dn(renewFrom.end) + 1) : T, deposit: renewFrom.deposit, rent: renewFrom.rent, mgmt: renewFrom.mgmt, dueDay: renewFrom.dueDay, memo: renewFrom.memo }
+    : { tenant: "", phone: "", start: T, deposit: 0, rent: 0, mgmt: 0, dueDay: +T.slice(8), memo: "" });
+  const end = l ? l.end : ds(dn(addMonths(base.start, renewFrom ? 24 : 24)) - 1);
+  openModal(`<h3>${l ? "계약 정보" : renewFrom ? "재계약 (갱신)" : "새 계약 등록"} · ${esc(unitName(u))}<span class="sp"></span><button class="ghost sm" data-close>닫기</button></h3>
+    ${renewFrom ? `<div class="info">기존 계약(${dShort(renewFrom.start)} ~ ${dShort(renewFrom.end)})은 새 계약 시작 전날로 끝나고, 새 계약이 이어서 시작돼요. 보증금 · 월세를 바꿨다면 고쳐 주세요.</div>` : ""}
+    <div class="f2">
+      <label class="f">임차인 이름 *<input id="leT" maxlength="30" value="${esc(base.tenant)}"></label>
+      <label class="f">연락처<input id="leP" maxlength="20" value="${esc(base.phone)}" placeholder="010-0000-0000" inputmode="tel"></label>
+    </div>
+    <div class="f4">
+      <label class="f">계약 시작일 *<input type="date" id="leS" value="${base.start}"></label>
+      <label class="f">계약 종료일<input type="date" id="leE" value="${end}"></label>
+      <label class="f">기간 빠른 선택<select id="leTerm"><option value="">직접 입력</option><option value="12">1년</option><option value="24">2년</option><option value="36">3년</option><option value="60">5년</option></select></label>
+      <label class="f">월세 납부일 (매달)<select id="leD">${Array.from({ length: 31 }, (_, i) => `<option value="${i + 1}">${i + 1}일${i + 1 >= 29 ? " (말일 보정)" : ""}</option>`).join("")}</select></label>
+    </div>
+    <div class="f3">
+      <label class="f">보증금 (원)${moneyIn("leDep", base.deposit)}</label>
+      <label class="f">월세 (원)${moneyIn("leR", base.rent)}</label>
+      <label class="f">관리비 (원, 고정)${moneyIn("leM", base.mgmt)}</label>
+    </div>
+    ${l ? `<label class="f">퇴실일 (퇴실한 경우)<input type="date" id="leO" value="${l.out}"></label>` : ""}
+    <label class="f">메모<input id="leMemo" maxlength="300" value="${esc(base.memo)}" placeholder="예: 반려동물 1, 주차 1대, 특약 사항"></label>
+    <p class="hint">월세 · 관리비는 계약 시작 후 첫 납부일부터 매달 청구돼요. 전기 · 수도처럼 달마다 다른 금액은 [추가 청구]로 넣으세요. 월세가 바뀌면 [재계약]으로 새 계약을 만들어야 지난 달 장부가 그대로 남아요.</p>
+    <div class="btns">${l ? `<button class="danger" id="leDel">계약 삭제</button>` : ""}<span class="sp"></span><button class="ghost" data-close>취소</button><button id="leSave">저장</button></div>`);
+  $("leD").value = base.dueDay;
+  $("leTerm").onchange = () => { const m = +$("leTerm").value; if (m && isDate($("leS").value)) $("leE").value = ds(dn(addMonths($("leS").value, m)) - 1); };
+  $("leS").onchange = () => { if (!l && !renewFrom) $("leD").value = +$("leS").value.slice(8) || 1; const m = +$("leTerm").value; if (m && isDate($("leS").value)) $("leE").value = ds(dn(addMonths($("leS").value, m)) - 1); };
+  $("mBody").onclick = e => {
+    const t = e.target;
+    if (t.dataset.close != null) closeModal();
+    else if (t.id === "leDel") {
+      const np = DB.pays.filter(p => p.lease === l.id).length;
+      if (!confirm(`${l.tenant}님 계약을 삭제할까요? 입금 기록 ${np}건도 함께 삭제돼요. (퇴실한 경우에는 삭제 대신 퇴실 처리를 하면 장부가 남아요)`)) return;
+      DB.leases = DB.leases.filter(x => x !== l); DB.pays = DB.pays.filter(p => p.lease !== l.id); DB.extras = DB.extras.filter(x => x.lease !== l.id);
+      saveDB(); closeModal(); refreshAll(); unitModal(u.id);
+    } else if (t.id === "leSave") {
+      const o = { tenant: $("leT").value.trim().slice(0, 30), phone: telFmt($("leP").value).slice(0, 20), start: $("leS").value, end: $("leE").value, deposit: num($("leDep").value), rent: num($("leR").value), mgmt: num($("leM").value), dueDay: +$("leD").value, memo: $("leMemo").value.slice(0, 300) };
+      if (!o.tenant) return alert("임차인 이름을 입력해 주세요.");
+      if (!isDate(o.start)) return alert("계약 시작일을 입력해 주세요.");
+      if (o.end && o.end < o.start) return alert("계약 종료일이 시작일보다 빨라요.");
+      if (l) { o.out = $("leO").value; if (o.out && o.out < o.start) return alert("퇴실일이 계약 시작일보다 빨라요."); Object.assign(l, o); }
+      else {
+        if (renewFrom) {
+          if (o.start <= renewFrom.start) return alert("재계약 시작일은 기존 계약 시작일보다 뒤여야 해요.");
+          renewFrom.out = ds(dn(o.start) - 1);
+        } else {
+          const clash = DB.leases.find(x => x.unit === u.id && (!x.out || x.out >= o.start) && (!o.end || x.start <= o.end));
+          if (clash && !confirm(`이 호실에 기간이 겹치는 계약(${clash.tenant}, ${dShort(clash.start)}~)이 있어요. 그래도 등록할까요? (기존 계약은 [퇴실]로 정리해 주세요)`)) return;
+        }
+        DB.leases.push(Object.assign({ id: uid(), unit: u.id, out: "" }, o));
+      }
+      saveDB(); closeModal(); refreshAll(); unitModal(u.id); toast("계약을 저장했어요.");
+    }
+  };
+}
+function outModal(lid) {
+  const l = leaseById(lid), u = unitById(l.unit), T = today();
+  const calc = out => {
+    const tmp = Object.assign({}, l, { out }), rows = ledger(tmp, ymOf(out > T ? out : T));
+    let owe = 0; rows.forEach(r => { if (r.bal > 0) owe += r.bal; });
+    return owe;
+  };
+  openModal(`<h3>퇴실 · 보증금 정산 · ${esc(unitName(u))} ${esc(l.tenant)}<span class="sp"></span><button class="ghost sm" data-close>닫기</button></h3>
+    <div class="f2"><label class="f">퇴실일<input type="date" id="ouD" value="${T}"></label><label class="f">기타 공제 (원상복구 · 청소비 등)${moneyIn("ouEtc", 0)}</label></div>
+    <div id="ouCalc"></div>
+    <p class="hint">퇴실일 이후 납부일이 돌아오는 달부터는 청구되지 않아요. 밀린 금액은 퇴실일까지 납부일이 돌아온 달 중 아직 받지 못한 금액이에요(일할 계산은 하지 않아요). 퇴실일을 미래로 잡으면 그때까지 받을 월세도 포함돼요. 정산 결과는 [복사]해서 임차인에게 보내거나 기록해 두세요.</p>
+    <div class="btns"><button class="ghost" id="ouCopy">정산 내역 복사</button><span class="sp"></span><button class="ghost" data-close>취소</button><button class="danger" id="ouSave">퇴실 처리</button></div>`);
+  const draw = () => {
+    const out = $("ouD").value; if (!isDate(out)) return;
+    const owe = calc(out), etc = num($("ouEtc").value), back = l.deposit - owe - etc;
+    $("ouCalc").innerHTML = `<div class="kv"><div>보증금<b>${won(l.deposit)}원</b></div><div>밀린 임대료 · 관리비<b class="${owe ? "red" : ""}">${won(owe)}원</b></div><div>기타 공제<b>${won(etc)}원</b></div><div>돌려줄 금액<b class="${back < 0 ? "red" : "green"}">${won(back)}원</b>${back < 0 ? "보증금보다 많이 밀렸어요" : ""}</div></div>`;
+    draw.text = `[${DB.settings.owner || unitName(u)}] ${l.tenant}님 보증금 정산 (${unitName(u)}, 퇴실일 ${out})\n보증금 ${won(l.deposit)}원\n- 밀린 임대료 · 관리비 ${won(owe)}원\n- 기타 공제 ${won(etc)}원\n= 반환 금액 ${won(back)}원`;
+  };
+  draw();
+  $("ouD").onchange = draw; $("ouEtc").oninput = draw;
+  $("mBody").onclick = e => {
+    const t = e.target;
+    if (t.dataset.close != null) closeModal();
+    else if (t.id === "ouCopy") copyText(draw.text, "정산 내역을 복사했어요.");
+    else if (t.id === "ouSave") {
+      const out = $("ouD").value; if (!isDate(out) || out < l.start) return alert("퇴실일을 확인해 주세요.");
+      if (!confirm(`${l.tenant}님을 ${out}에 퇴실 처리할까요? 입금 기록은 그대로 남고, 나중에 계약 정보에서 퇴실일을 지우면 되돌릴 수 있어요.`)) return;
+      l.out = out; saveDB(); closeModal(); refreshAll(); unitModal(u.id); toast("퇴실 처리했어요.");
+    }
+  };
+}
+
+/* =====================================================================
+   7. 장부 · 통계
+   ===================================================================== */
+function renderStat() {
+  fillBldSelect($("sBld"));
+  const T = today(), cy = +T.slice(0, 4);
+  const years = new Set([cy]); DB.leases.forEach(l => years.add(+l.start.slice(0, 4))); DB.pays.forEach(p => years.add(+p.ym.slice(0, 4)));
+  const ys = [...years].filter(y => y <= cy + 1).sort((a, b) => b - a), sv = $("sYear").value;
+  $("sYear").innerHTML = ys.map(y => `<option value="${y}">${y}년</option>`).join("");
+  $("sYear").value = ys.includes(+sv) ? sv : cy;
+  const Y = $("sYear").value, bf = $("sBld").value, months = Array.from({ length: 12 }, (_, i) => `${Y}-${String(i + 1).padStart(2, "0")}`);
+  const upto = Y + "-12";
+  const ch = Array(12).fill(0), pd = Array(12).fill(0), byBld = {}, byUnit = {};
+  const lrows = [];
+  DB.leases.forEach(l => {
+    const u = unitById(l.unit); if (!u || (bf !== "*" && (u.bld || "") !== bf)) return;
+    const rows = ledger(l, upto).filter(r => r.ym.startsWith(Y)); if (!rows.length) return;
+    const cells = Array(12).fill(null); let tc = 0, tp = 0;
+    rows.forEach(r => { const i = +r.ym.slice(5) - 1; cells[i] = r; ch[i] += r.charge; pd[i] += r.paid; tc += r.charge; tp += r.paid; });
+    byBld[u.bld || "(건물명 없음)"] = (byBld[u.bld || "(건물명 없음)"] || 0) + tp;
+    byUnit[unitName(u)] = (byUnit[unitName(u)] || 0) + tp;
+    lrows.push({ l, u, cells, tc, tp });
+  });
+  lrows.sort((a, b) => unitSort(a.u, b.u) || (a.l.start < b.l.start ? -1 : 1));
+  const tc = ch.reduce((a, b) => a + b, 0), tp = pd.reduce((a, b) => a + b, 0);
+  let owe = 0; lrows.forEach(x => x.cells.forEach(r => { if (r && r.due < T && r.bal > 0) owe += r.bal; }));
+  let dep = 0, live = 0, units = 0; DB.units.forEach(u => { if (bf !== "*" && (u.bld || "") !== bf) return; units++; const s = unitState(u); if (s.live) { live++; dep += s.live.deposit; } });
+  const nMon = Y < T.slice(0, 4) ? 12 : Y > T.slice(0, 4) ? 0 : +T.slice(5, 7);
+  $("sCards").innerHTML =
+    `<div class="card"><div class="l">${Y}년 임대 수입 (입금)</div><div class="v green">${won(tp)}원</div><div class="s">귀속 월 기준</div></div>` +
+    `<div class="card"><div class="l">${Y}년 청구</div><div class="v">${won(tc)}원</div><div class="s">수납률 ${pct(tp, tc)}%</div></div>` +
+    `<div class="card"><div class="l">받지 못한 금액</div><div class="v ${owe ? "red" : ""}">${won(owe)}원</div><div class="s">납부일 지난 미납</div></div>` +
+    `<div class="card"><div class="l">월 평균 입금</div><div class="v">${won(nMon ? pd.slice(0, nMon).reduce((a, b) => a + b, 0) / nMon : 0)}원</div><div class="s">${nMon}개월 기준</div></div>` +
+    `<div class="card"><div class="l">현재 보증금 합계</div><div class="v">${dep >= 1e8 ? (Math.round(dep / 1e6) / 100).toLocaleString("ko-KR") + "억" : man(dep)}원</div><div class="s">임대 중 ${live}호</div></div>` +
+    `<div class="card"><div class="l">입주율 (오늘)</div><div class="v">${pct(live, units)}%</div><div class="s">${live} / ${units}호</div></div>`;
+  $("sChart").innerHTML = barChart([{ n: "청구", c: "#9DB3DB", v: ch }, { n: "입금", c: "#2F5597", v: pd }], months.map(m => +m.slice(5) + "월"));
+  if (!lrows.length) $("sLedger").innerHTML = `<div class="empty">${Y}년 기록이 없어요.</div>`;
+  else {
+    let h = `<table class="yl"><tr><th>호실 · 임차인</th>${months.map(m => `<th>${+m.slice(5)}월</th>`).join("")}<th>입금 합계</th><th>미납</th></tr>`;
+    lrows.forEach(x => {
+      h += `<tr><td class="nm"><b>${esc(unitName(x.u))}</b> ${esc(x.l.tenant)}</td>` + x.cells.map(r => {
+        if (!r || (!r.charge && !r.paid)) return `<td></td>`;
+        const k = r.bal <= 0 ? "p" : r.due >= T ? "w" : r.paid > 0 ? "h" : "x";
+        return `<td class="${k}" title="청구 ${won(r.charge)} · 입금 ${won(r.paid)}">${r.paid ? man(r.paid) : k === "w" ? "예정" : "미납"}</td>`;
+      }).join("") + (() => { let o = 0; x.cells.forEach(r => { if (r && r.due < T && r.bal > 0) o += r.bal; }); return `<td>${won(x.tp)}</td><td class="${o ? "x" : ""}">${o ? won(o) : "-"}</td></tr>`; })();
+    });
+    h += `<tr class="sum"><td class="nm">합계</td>${pd.map(v => `<td>${v ? man(v) : ""}</td>`).join("")}<td>${won(tp)}</td><td>${owe ? won(owe) : "-"}</td></tr></table>`;
+    $("sLedger").innerHTML = h;
+  }
+  const bb = Object.entries(byBld).map(([n, v]) => ({ n, v })).sort((a, b) => b.v - a.v);
+  $("sBldBars").innerHTML = hbars(bb, tp);
+  const ub = Object.entries(byUnit).map(([n, v]) => ({ n, v })).sort((a, b) => b.v - a.v).slice(0, 10);
+  $("sUnitBars").innerHTML = hbars(ub, tp);
+}
+$("sYear").onchange = renderStat; $("sBld").onchange = renderStat;
+$("sPrint").onclick = () => { const Y = $("sYear").value; $("sPrintTitle").textContent = `${DB.settings.owner ? DB.settings.owner + " · " : ""}${Y}년 임대료 수납 장부 (출력일 ${today()})`; doPrint(`임대수납장부_${Y}`); };
+$("sCsv").onclick = () => {
+  const Y = $("sYear").value, rows = [["몇 월분", "입금일", "건물", "호실", "임차인", "금액", "메모"]];
+  DB.pays.filter(p => p.ym.startsWith(Y)).sort((a, b) => a.ym < b.ym ? -1 : a.ym > b.ym ? 1 : a.d < b.d ? -1 : 1).forEach(p => {
+    const l = leaseById(p.lease), u = l && unitById(l.unit); rows.push([p.ym, p.d, u ? u.bld : "", u ? u.name : "", l ? l.tenant : "", p.amt, p.memo]);
+  });
+  download(`임대료입금내역_${Y}.csv`, csv(rows), "text/csv");
+};
+
+/* =====================================================================
+   8. 설정
+   ===================================================================== */
+function renderSettings() { const s = DB.settings; document.querySelectorAll("[data-s]").forEach(el => { el.value = s[el.dataset.s] ?? ""; }); }
+$("tab-settings").addEventListener("input", e => {
+  const el = e.target, s = DB.settings, k = el.dataset.s; if (!k) return;
+  if (k === "alertDays") s.alertDays = Math.min(365, Math.max(0, Math.round(num(el.value))));
+  else s[k] = el.value.slice(0, k === "owner" ? 40 : k === "account" ? 80 : 300);
+  if (k === "owner") setTitle();
+  saveDB();
+});
+$("bExport").onclick = () => download(`월세임대관리_백업_${stamp8()}.json`, JSON.stringify(DB), "application/json");
+$("bImport").onclick = () => $("importFile").click();
+$("importFile").onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text()); if (!d || !d.settings || !Array.isArray(d.units)) throw new Error();
+    const n = normalize(d);
+    if (!confirm(`백업 파일의 호실 ${n.units.length}개, 계약 ${n.leases.length}건, 입금 ${n.pays.length}건으로 현재 데이터를 바꿀까요?`)) return;
+    DB = n; saveDB(); refreshAll(); alert("불러왔어요.");
+  } catch (err) { alert("올바른 백업 파일이 아니에요."); }
+};
+$("bLogout").onclick = () => { if (confirm("이 브라우저에서 라이선스를 해제할까요? (데이터는 남아 있어요)")) { localStorage.removeItem(LS_LIC); location.reload(); } };
+$("bWipePay").onclick = () => {
+  if (!confirm(`입금 기록 ${DB.pays.length}건과 추가 청구 ${DB.extras.length}건을 모두 삭제할까요? 호실 · 계약은 남아요. 되돌릴 수 없어요.`)) return;
+  DB.pays = []; DB.extras = []; saveDB(); refreshAll(); alert("삭제했어요.");
+};
+$("bWipeAll").onclick = () => {
+  if (!confirm(`호실 ${DB.units.length}개, 계약 ${DB.leases.length}건, 입금 기록까지 모두 삭제할까요? (설정은 남아요) 되돌릴 수 없어요.`)) return;
+  DB.units = []; DB.leases = []; DB.pays = []; DB.extras = []; saveDB(); refreshAll(); alert("삭제했어요. [호실 · 계약] 탭에서 호실부터 추가하세요.");
+};
+
+/* =====================================================================
+   9. 탭 · 시작
+   ===================================================================== */
+let TAB = "pay";
+function setTitle() { $("hTitle").textContent = `${DB.settings.owner || "내 건물"} 월세 · 임대 관리`; }
+function showTab(name) {
+  TAB = name;
+  document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
+  ["pay", "units", "stat", "settings"].forEach(n => $("tab-" + n).classList.toggle("hidden", n !== name));
+  refreshAll();
+}
+function refreshAll() {
+  setTitle();
+  if (TAB === "pay") renderPay();
+  if (TAB === "units") renderUnits();
+  if (TAB === "stat") renderStat();
+  if (TAB === "settings") renderSettings();
+}
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
+function startApp(id) {
+  $("gate").classList.add("hidden"); $("app").classList.remove("hidden");
+  $("licId").textContent = id;
+  loadDB();
+  YM = ymOf(today());
+  showTab("pay");
+}
+boot();
+</script>
+</body>
+</html>
